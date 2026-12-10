@@ -27,20 +27,9 @@
 
 **Matera da Vivere** plans a visit to Matera, the city of the Sassi in southern Italy. A character called the Knight of the Bruna asks six questions: who is travelling, the dates, the budget, whether there is a car, the pace and the kind of trip. A planning engine then builds the whole stay, with start times, walking minutes, meals and prices, and shows it as a timeline and on a satellite map. The same planner answers on WhatsApp.
 
-> **About this repository.** The source code is private. I have designed and built the product on my own since March 2026, from the planning algorithm to the database policies. This page explains how it works and why it is built this way. I'm happy to walk through the code in an interview.
+**Why it exists.** A first visit to Matera is hard to plan. The Sassi are a maze of stairways, opening hours are scattered across dozens of websites, and some of the best places lie on the far side of a canyon. Matera da Vivere hands the visitor one finished plan, free of charge, so there is nothing left to work out. The project is supported by the Associazione Maria SS. della Bruna, the body that organises the Festa della Bruna, the city's festival held every year on 2 July.
 
-## At a glance
-
-| In numbers | What they mean |
-|---|---|
-| **1 developer** | product, design, front end, back end and data |
-| **45,000 lines** | JavaScript, CSS and SQL, in 60+ commits |
-| **243 tests** | all passing, on Node's built-in test runner |
-| **1 engine, 2 channels** | the website and the WhatsApp bot run the same planning code |
-| **18,511 graph nodes** | Matera's pedestrian network from OpenStreetMap, solved with Dijkstra |
-| **30 realism rules** | sunset, summer heat, meal times, fatigue, stairs |
-| **0 LLM calls at runtime** | planning and chat are deterministic and free to run |
-| **€0 a month** | the whole stack runs on free tiers, with hard caps instead of bills |
+> **About this repository.** The source code is private. I have designed and built the product on my own since March 2026, from the planning algorithm to the database policies. This page explains how it works and why it is built this way.
 
 ## Contents
 
@@ -49,10 +38,8 @@
 - [The itinerary engine](#the-itinerary-engine)
 - [The WhatsApp bot](#the-whatsapp-bot)
 - [Data, security and privacy](#data-security-and-privacy)
-- [Design decisions](#design-decisions)
 - [Testing](#testing)
 - [Tech stack](#tech-stack)
-- [What's next](#whats-next)
 
 ## Screens
 
@@ -149,18 +136,6 @@ The bot asks the same questions as the website, with buttons or free text. It se
 - **Security headers.** CSP `frame-ancestors`, `X-Frame-Options` and a tight `Permissions-Policy` are set on every page, and the admin area is excluded from search engines.
 - **Backups on a free tier.** The free database plan has no backups, so the admin panel exports every table to a single file in one click.
 
-## Design decisions
-
-| Decision | Why | What it costs |
-|---|---|---|
-| A deterministic engine, not an LLM | A plan must respect opening hours, sunset and walking distance every time. Rules can be tested, and a wrong plan can be reproduced and fixed. It is also free to run. | Every piece of local knowledge has to be written as a rule. |
-| Walking times computed at build time | Lookups take constant time, work offline and need no routing API. | The matrix must be rebuilt when stops are added. Until then, new stops use an estimate from distance. |
-| Planning in the browser | No server cost, no latency and no stored itineraries. | The catalogue is public, which is fine for a tourist guide. |
-| Conversation state in button ids | The bot needs no session to follow button taps, and the same code works as a link. | The format must stay small and versioned. |
-| Exhaustive search for the day's order | With at most eight units a day, the best order is affordable, and pruning keeps it fast. | A greedy fallback is needed for unusually full days. |
-| No back end for the admin panel | Row Level Security already expresses who may do what. | Policies need the same care as application code. |
-| Free tiers only | The project has to run with no budget. | Caps and fallbacks have to be designed in from the start. |
-
 ## Testing
 
 243 tests run on Node's built-in test runner (`node:test`), with no extra framework, in about 20 seconds. Because the core has no I/O, most of them are plain function calls.
@@ -182,11 +157,6 @@ The bot asks the same questions as the website, with buttons or free text. It se
 | Messaging | WhatsApp Cloud API (Meta), Resend for email |
 | Data pipeline | OpenStreetMap / Overpass, Node scripts to build the walking matrix and import the catalogue |
 | Quality | `node:test`, ESLint |
-
-## What's next
-
-- **Booking requests.** Visitors ask for a table or an experience from the itinerary, and the business confirms a time from a private link. The engine then replans the day around the confirmed slot. In development.
-- **A custom domain** in place of the Vercel address.
 
 ---
 
